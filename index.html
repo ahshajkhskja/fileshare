@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Paper File & Folder Share</title>
+<title>Paper SHare</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
     body {
@@ -259,18 +259,18 @@
         }
 
         const formData = new FormData();
-        formData.append('file', fileToUpload);
+        formData.append('file', fileToUpload, fileToUpload.name);
 
         try {
-            const response = await fetch('https://file.io', {
+            const response = await fetch('https://tmpfiles.org/api/v1/upload', {
                 method: 'POST',
                 body: formData
             });
             
             const data = await response.json();
             
-            if (data.success) {
-                finalUrl = data.link;
+            if (data.status === 'success') {
+                finalUrl = data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
                 shareLink.href = finalUrl;
                 shareLink.textContent = finalUrl;
                 copyBtn.disabled = false;
@@ -284,16 +284,16 @@
                 progressText.textContent = 'Upload failed. Please try again.';
             }
         } catch (error) {
-            progressText.textContent = 'Network error during upload.';
+            progressText.textContent = 'Network error. File might be too large or blocked by adblocker.';
         } finally {
             uploadBtn.disabled = false;
             fileInput.disabled = false;
             folderInput.disabled = false;
             setTimeout(() => {
-                if (progressText.textContent === 'Upload complete!') {
+                if (progressText.textContent.includes('complete')) {
                     progressText.textContent = '';
                 }
-            }, 3000);
+            }, 5000);
         }
     });
 
